@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petalia — Artisan Home Goods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  /* ===== CSS VARIABLES ===== */
+  :root {
+    --cream: #F7F3EE;
+    --warm-white: #FDFAF7;
+    --clay: #C4956A;
+    --clay-dark: #A67A52;
+    --clay-light: #DDB98A;
+    --sage: #7A8C6E;
+    --charcoal: #2C2C2A;
+    --mid: #6B6860;
+    --light: #B5B0A8;
+    --border: #E4DDD5;
+    --shadow: rgba(44,44,42,0.08);
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  /* ===== RESET ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-body);
+    background: var(--cream);
+    color: var(--charcoal);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { cursor: pointer; font-family: var(--font-body); }
+  input, textarea, select { font-family: var(--font-body); }
+  img { max-width: 100%; display: block; }
+
+  /* ===== PAGE SYSTEM ===== */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ===== TOAST ===== */
+  #toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--charcoal); color: #fff; padding: 0.75rem 1.5rem;
+    border-radius: 4px; font-size: 0.875rem; z-index: 9999;
+    transition: transform 0.35s cubic-bezier(.22,.68,0,1.2);
+    pointer-events: none; white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== HEADER / NAV ===== */
+  .site-header {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2.5rem;
+  }
+  .nav-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.7rem; font-weight: 400;
+    color: var(--charcoal); letter-spacing: 0.02em;
+    cursor: pointer;
+  }
+  .nav-logo span { color: var(--clay); font-style: italic; }
+  .nav-links {
+    display: flex; gap: 2rem; list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.85rem; font-weight: 400; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--mid);
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover { color: var(--charcoal); }
+  .nav-actions { display: flex; align-items: center; gap: 1rem; }
+  .nav-icon-btn {
+    background: none; border: none;
+    color: var(--mid); font-size: 1.1rem;
+    padding: 0.35rem; border-radius: 4px;
+    transition: color 0.2s;
+    display: flex; align-items: center; gap: 0.35rem;
+    font-size: 0.85rem;
+  }
+  .nav-icon-btn:hover { color: var(--charcoal); }
+  .cart-count {
+    background: var(--clay); color: #fff;
+    border-radius: 50%; width: 18px; height: 18px;
+    font-size: 0.7rem; display: flex; align-items: center; justify-content: center;
+    font-weight: 500;
+  }
+  .nav-cta {
+    background: var(--charcoal); color: #fff;
+    border: none; padding: 0.55rem 1.2rem;
+    font-size: 0.78rem; letter-spacing: 0.08em;
+    text-transform: uppercase; border-radius: 3px;
+    transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--clay-dark); }
+
+  /* ===== BANNER ===== */
+  .site-banner {
+    background: var(--charcoal); color: #fff;
+    text-align: center; padding: 0.55rem 1rem;
+    font-size: 0.78rem; letter-spacing: 0.05em;
+  }
+  .site-banner a { color: var(--clay-light); text-decoration: underline; cursor: pointer; }
+
+  /* ===========================
+     HOME PAGE
+  =========================== */
+  /* Hero */
+  .hero {
+    background: var(--warm-white);
+    overflow: hidden;
+  }
+  .hero-inner {
+    max-width: 1200px; margin: 0 auto;
+    padding: 4rem 2.5rem;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: center;
+  }
+  .hero-label {
+    font-size: 0.75rem; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--clay);
+    margin-bottom: 1rem; font-weight: 500;
+  }
+  .hero-headline {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 5vw, 4.2rem);
+    font-weight: 300; line-height: 1.1;
+    color: var(--charcoal); margin-bottom: 1.4rem;
+  }
+  .hero-headline em { font-style: italic; color: var(--clay); }
+  .hero-sub {
+    font-size: 1rem; color: var(--mid);
+    line-height: 1.7; margin-bottom: 2.2rem;
+    max-width: 420px;
+  }
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+  .btn-primary {
+    background: var(--clay); color: #fff;
+    border: none; padding: 0.85rem 2rem;
+    font-size: 0.85rem; letter-spacing: 0.07em;
+    text-transform: uppercase; border-radius: 3px;
+    transition: background 0.25s, transform 0.15s;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: var(--clay-dark); transform: translateY(-1px); }
+  .btn-secondary {
+    background: transparent; color: var(--charcoal);
+    border: 1.5px solid var(--charcoal); padding: 0.82rem 2rem;
+    font-size: 0.85rem; letter-spacing: 0.07em;
+    text-transform: uppercase; border-radius: 3px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { background: var(--charcoal); color: #fff; }
+  .hero-visual {
+    position: relative; display: flex; justify-content: center; align-items: center;
+  }
+  .hero-img-wrap {
+    width: 100%; max-width: 480px;
+    aspect-ratio: 4/5;
+    background: linear-gradient(145deg, #E8DDD0 0%, #D4C4B0 50%, #C4AE95 100%);
+    border-radius: 4px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 20px 60px rgba(44,44,42,0.12);
+  }
+  .hero-vase-svg { width: 60%; opacity: 0.85; }
+  .hero-badge {
+    position: absolute; bottom: 2rem; left: -1rem;
+    background: var(--warm-white); padding: 1rem 1.2rem;
+    border-radius: 4px; box-shadow: 0 8px 30px var(--shadow);
+    font-size: 0.8rem;
+  }
+  .hero-badge strong { display: block; font-size: 1.1rem; color: var(--clay); }
+
+  /* Stats bar */
+  .stats-bar {
+    background: var(--charcoal); color: #fff;
+    padding: 1.5rem 2.5rem;
+  }
+  .stats-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; justify-content: space-around; gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 2rem; font-weight: 300; color: var(--clay-light);
+    display: block;
+  }
+  .stat-label { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.7; }
+
+  /* Section commons */
+  .section { padding: 5rem 2.5rem; }
+  .section-inner { max-width: 1200px; margin: 0 auto; }
+  .section-label {
+    font-size: 0.72rem; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--clay);
+    font-weight: 500; margin-bottom: 0.5rem;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 300; color: var(--charcoal);
+    margin-bottom: 0.5rem;
+  }
+  .section-title em { font-style: italic; }
+  .section-desc { color: var(--mid); max-width: 520px; margin-bottom: 2.5rem; line-height: 1.7; }
+
+  /* Featured product */
+  .featured-section { background: var(--warm-white); }
+  .featured-grid {
+    display: grid; grid-template-columns: 1.1fr 0.9fr;
+    gap: 5rem; align-items: center;
+  }
+  .featured-images {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+  }
+  .feat-img {
+    aspect-ratio: 3/4;
+    background: linear-gradient(145deg, #E8DDD0, #C4AE95);
+    border-radius: 4px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .feat-img:first-child {
+    grid-column: 1 / -1; aspect-ratio: 16/9;
+    background: linear-gradient(145deg, #D4C4B0, #B8A48A);
+  }
+  .featured-content .price-row {
+    display: flex; align-items: baseline; gap: 0.8rem; margin: 1.5rem 0;
+  }
+  .price-main {
+    font-family: var(--font-display); font-size: 2.2rem;
+    font-weight: 300; color: var(--charcoal);
+  }
+  .price-original {
+    font-size: 1rem; color: var(--light);
+    text-decoration: line-through;
+  }
+  .price-badge {
+    background: var(--clay); color: #fff;
+    font-size: 0.72rem; padding: 0.2rem 0.5rem;
+    border-radius: 2px; letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .product-attrs { display: flex; gap: 2rem; margin: 1.2rem 0 1.8rem; flex-wrap: wrap; }
+  .product-attr { font-size: 0.82rem; color: var(--mid); }
+  .product-attr strong { display: block; color: var(--charcoal); font-weight: 500; }
+  .featured-actions { display: flex; flex-direction: column; gap: 0.75rem; }
+  .featured-actions .btn-primary { text-align: center; }
+
+  /* Category grid */
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+  }
+  .cat-card {
+    cursor: pointer; transition: transform 0.25s;
+  }
+  .cat-card:hover { transform: translateY(-4px); }
+  .cat-thumb {
+    aspect-ratio: 3/4; border-radius: 4px; overflow: hidden;
+    margin-bottom: 0.8rem; display: flex; align-items: center; justify-content: center;
+  }
+  .cat-name {
+    font-family: var(--font-display); font-size: 1.1rem; font-weight: 400;
+    margin-bottom: 0.2rem;
+  }
+  .cat-count { font-size: 0.78rem; color: var(--mid); }
+
+  /* Email signup */
+  .email-section {
+    background: var(--charcoal);
+  }
+  .email-inner {
+    max-width: 600px; margin: 0 auto; text-align: center;
+  }
+  .email-section .section-label { color: var(--clay-light); }
+  .email-section .section-title { color: #fff; }
+  .email-section .section-desc { color: rgba(255,255,255,0.6); max-width: 100%; }
+  .email-form {
+    display: flex; gap: 0; margin-top: 2rem;
+    border-radius: 3px; overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .email-form input {
+    flex: 1; padding: 1rem 1.2rem;
+    border: none; background: #fff;
+    font-size: 0.9rem; outline: none;
+    color: var(--charcoal);
+  }
+  .email-form button {
+    background: var(--clay); color: #fff;
+    border: none; padding: 1rem 1.5rem;
+    font-size: 0.8rem; letter-spacing: 0.08em;
+    text-transform: uppercase; font-weight: 500;
+    transition: background 0.2s; cursor: pointer;
+    white-space: nowrap;
+  }
+  .email-form button:hover { background: var(--clay-dark); }
+  .email-note { font-size: 0.72rem; color: rgba(255,255,255,0.4); margin-top: 1rem; }
+  .email-note a { color: var(--clay-light); cursor: pointer; }
+
+  /* Testimonials */
+  .testimonial-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+  }
+  .testimonial-card {
+    background: var(--warm-white); padding: 1.8rem;
+    border-radius: 4px; border: 1px solid var(--border);
+  }
+  .stars { color: var(--clay); font-size: 0.85rem; margin-bottom: 0.8rem; }
+  .testimonial-text { font-family: var(--font-display); font-size: 1.05rem; font-style: italic; color: var(--charcoal); line-height: 1.6; margin-bottom: 1rem; }
+  .testimonial-author { font-size: 0.78rem; color: var(--mid); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* Footer */
+  .site-footer {
+    background: #1E1E1C; color: rgba(255,255,255,0.6);
+    padding: 4rem 2.5rem 2rem;
+  }
+  .footer-inner {
+    max-width: 1200px; margin: 0 auto;
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem; margin-bottom: 3rem;
+  }
+  .footer-logo {
+    font-family: var(--font-display); font-size: 1.6rem;
+    color: #fff; margin-bottom: 0.8rem;
+  }
+  .footer-logo span { color: var(--clay); font-style: italic; }
+  .footer-about { font-size: 0.85rem; line-height: 1.7; }
+  .footer-col h4 {
+    font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: #fff; margin-bottom: 1.2rem; font-weight: 500;
+  }
+  .footer-links { list-style: none; }
+  .footer-links li { margin-bottom: 0.6rem; }
+  .footer-links a {
+    font-size: 0.85rem; transition: color 0.2s; cursor: pointer;
+  }
+  .footer-links a:hover { color: #fff; }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 1.5rem; display: flex;
+    justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1rem;
+    font-size: 0.78rem;
+  }
+
+  /* ===========================
+     PRODUCT PAGE
+  =========================== */
+  .product-page-inner {
+    max-width: 1200px; margin: 0 auto;
+    padding: 3rem 2.5rem;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 5rem; align-items: start;
+  }
+  .product-gallery { position: sticky; top: 80px; }
+  .product-main-img {
+    aspect-ratio: 4/5;
+    background: linear-gradient(145deg, #E8DDD0, #C4AE95);
+    border-radius: 4px; overflow: hidden;
+    margin-bottom: 1rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .product-thumbs { display: flex; gap: 0.8rem; }
+  .product-thumb {
+    width: 72px; height: 90px;
+    border-radius: 3px; overflow: hidden; cursor: pointer;
+    border: 2px solid transparent; transition: border-color 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .product-thumb.active { border-color: var(--clay); }
+  .product-info { padding-top: 0.5rem; }
+  .product-breadcrumb {
+    font-size: 0.78rem; color: var(--light); margin-bottom: 1.5rem;
+  }
+  .product-breadcrumb span { cursor: pointer; transition: color 0.2s; }
+  .product-breadcrumb span:hover { color: var(--clay); }
+  .product-name {
+    font-family: var(--font-display); font-size: 2.4rem;
+    font-weight: 300; line-height: 1.2; margin-bottom: 0.4rem;
+  }
+  .product-sku { font-size: 0.75rem; color: var(--light); margin-bottom: 1.5rem; }
+  .product-rating { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; }
+  .product-rating-stars { color: var(--clay); }
+  .product-rating-count { font-size: 0.82rem; color: var(--clay); cursor: pointer; text-decoration: underline; }
+  .product-price-row {
+    display: flex; align-items: baseline; gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .product-price { font-family: var(--font-display); font-size: 2rem; font-weight: 300; }
+  .product-compare { font-size: 1rem; color: var(--light); text-decoration: line-through; }
+  .product-save { font-size: 0.8rem; color: var(--sage); font-weight: 500; }
+  .option-group { margin-bottom: 1.5rem; }
+  .option-label {
+    font-size: 0.78rem; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 0.6rem; display: block; color: var(--mid);
+  }
+  .option-label strong { color: var(--charcoal); }
+  .color-options { display: flex; gap: 0.6rem; }
+  .color-swatch {
+    width: 32px; height: 32px; border-radius: 50%;
+    cursor: pointer; border: 2px solid transparent;
+    transition: border-color 0.2s; outline: 2px solid transparent; outline-offset: 3px;
+  }
+  .color-swatch.active { outline-color: var(--clay); }
+  .size-options { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .size-btn {
+    padding: 0.5rem 1rem; border: 1.5px solid var(--border);
+    background: #fff; border-radius: 3px; font-size: 0.82rem;
+    cursor: pointer; transition: all 0.2s; color: var(--charcoal);
+  }
+  .size-btn:hover, .size-btn.active {
+    border-color: var(--charcoal); background: var(--charcoal); color: #fff;
+  }
+  .qty-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+  .qty-ctrl {
+    display: flex; align-items: center;
+    border: 1.5px solid var(--border); border-radius: 3px; overflow: hidden;
+  }
+  .qty-btn {
+    width: 40px; height: 40px; background: none;
+    border: none; font-size: 1.2rem; color: var(--charcoal);
+    cursor: pointer; transition: background 0.15s;
+  }
+  .qty-btn:hover { background: var(--cream); }
+  .qty-display {
+    width: 48px; text-align: center; font-weight: 500;
+    border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+    line-height: 40px;
+  }
+  .add-to-cart-btn {
+    width: 100%; background: var(--charcoal); color: #fff;
+    border: none; padding: 1rem; font-size: 0.88rem;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    border-radius: 3px; transition: background 0.2s; margin-bottom: 0.8rem;
+    font-weight: 500; cursor: pointer;
+  }
+  .add-to-cart-btn:hover { background: var(--clay-dark); }
+  .buy-now-btn {
+    width: 100%; background: var(--clay); color: #fff;
+    border: none; padding: 1rem; font-size: 0.88rem;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    border-radius: 3px; transition: background 0.2s;
+    font-weight: 500; cursor: pointer;
+  }
+  .buy-now-btn:hover { background: var(--clay-dark); }
+  .product-trust {
+    display: flex; gap: 2rem; margin-top: 1.5rem;
+    padding-top: 1.5rem; border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .trust-item { font-size: 0.78rem; color: var(--mid); display: flex; gap: 0.4rem; align-items: center; }
+  .trust-icon { font-size: 1rem; }
+  .product-desc {
+    margin-top: 2rem; padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+  .product-desc p { font-size: 0.9rem; line-height: 1.8; color: var(--mid); }
+  .product-details-list {
+    list-style: none; margin-top: 1rem;
+  }
+  .product-details-list li {
+    padding: 0.5rem 0; border-bottom: 1px solid var(--border);
+    font-size: 0.85rem; color: var(--mid);
+    display: flex; justify-content: space-between;
+  }
+  .product-details-list li strong { color: var(--charcoal); }
+
+  /* ===========================
+     AUTH PAGES
+  =========================== */
+  .auth-page {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  .auth-container {
+    flex: 1; display: flex;
+    align-items: center; justify-content: center;
+    padding: 3rem 1.5rem;
+  }
+  .auth-card {
+    background: var(--warm-white); padding: 2.5rem;
+    border-radius: 8px; width: 100%; max-width: 440px;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 30px var(--shadow);
+  }
+  .auth-title {
+    font-family: var(--font-display); font-size: 2rem;
+    font-weight: 300; margin-bottom: 0.4rem;
+    text-align: center;
+  }
+  .auth-subtitle { font-size: 0.85rem; color: var(--mid); text-align: center; margin-bottom: 2rem; }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-label {
+    display: block; font-size: 0.78rem;
+    font-weight: 500; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--mid);
+    margin-bottom: 0.4rem;
+  }
+  .form-input {
+    width: 100%; padding: 0.75rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 3px; background: #fff;
+    font-size: 0.9rem; color: var(--charcoal);
+    outline: none; transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--clay); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-check {
+    display: flex; align-items: flex-start; gap: 0.6rem;
+    margin-bottom: 1.2rem; cursor: pointer;
+  }
+  .form-check input[type="checkbox"] {
+    width: 16px; height: 16px; margin-top: 2px;
+    accent-color: var(--clay); cursor: pointer;
+    flex-shrink: 0;
+  }
+  .form-check-label { font-size: 0.82rem; color: var(--mid); line-height: 1.5; }
+  .form-check-label a { color: var(--clay); cursor: pointer; }
+  .auth-btn {
+    width: 100%; background: var(--charcoal); color: #fff;
+    border: none; padding: 0.9rem; font-size: 0.85rem;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    border-radius: 3px; transition: background 0.2s;
+    font-weight: 500; margin-top: 0.5rem; cursor: pointer;
+  }
+  .auth-btn:hover { background: var(--clay-dark); }
+  .auth-divider {
+    display: flex; align-items: center; gap: 1rem;
+    margin: 1.5rem 0; color: var(--light); font-size: 0.8rem;
+  }
+  .auth-divider::before, .auth-divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+  .auth-switch {
+    text-align: center; font-size: 0.85rem;
+    color: var(--mid); margin-top: 1.5rem;
+  }
+  .auth-switch a { color: var(--clay); cursor: pointer; font-weight: 500; }
+  .forgot-link {
+    display: block; text-align: right;
+    font-size: 0.78rem; color: var(--clay); cursor: pointer;
+    margin-top: 0.3rem; margin-bottom: 1rem;
+  }
+  .password-wrap { position: relative; }
+  .password-toggle {
+    position: absolute; right: 0.75rem; top: 50%;
+    transform: translateY(-50%); background: none;
+    border: none; color: var(--light); cursor: pointer;
+    font-size: 0.8rem; padding: 0;
+  }
+  .error-msg {
+    background: #FFF0EE; color: #C0392B;
+    border: 1px solid #F5B5AE; border-radius: 3px;
+    padding: 0.75rem 1rem; font-size: 0.82rem;
+    margin-bottom: 1rem; display: none;
+  }
+  .error-msg.show { display: block; }
+  .success-msg {
+    background: #F0F7EE; color: #27AE60;
+    border: 1px solid #A5D6A7; border-radius: 3px;
+    padding: 0.75rem 1rem; font-size: 0.82rem;
+    margin-bottom: 1rem; display: none;
+  }
+  .success-msg.show { display: block; }
+
+  /* ===========================
+     UNSUBSCRIBE PAGE
+  =========================== */
+  .unsub-container {
+    max-width: 560px; margin: 0 auto;
+    padding: 5rem 2rem; text-align: center;
+  }
+  .unsub-icon { font-size: 3rem; margin-bottom: 1.5rem; }
+  .unsub-title {
+    font-family: var(--font-display); font-size: 2.2rem;
+    font-weight: 300; margin-bottom: 0.8rem;
+  }
+  .unsub-desc { font-size: 0.95rem; color: var(--mid); line-height: 1.7; margin-bottom: 2rem; }
+  .unsub-options { text-align: left; margin-bottom: 2rem; }
+  .unsub-option {
+    display: flex; align-items: flex-start;
+    gap: 0.75rem; padding: 1rem;
+    border: 1.5px solid var(--border); border-radius: 4px;
+    margin-bottom: 0.75rem; cursor: pointer;
+    transition: border-color 0.2s; background: var(--warm-white);
+  }
+  .unsub-option.selected { border-color: var(--clay); background: #FBF6F1; }
+  .unsub-option input[type="radio"] { margin-top: 3px; accent-color: var(--clay); }
+  .unsub-option-text { font-size: 0.88rem; color: var(--charcoal); }
+  .unsub-option-text small { display: block; color: var(--mid); font-size: 0.78rem; margin-top: 0.2rem; }
+  .unsub-btn-row { display: flex; gap: 1rem; justify-content: center; }
+  .unsub-btn {
+    padding: 0.85rem 2rem; border-radius: 3px;
+    font-size: 0.85rem; letter-spacing: 0.07em;
+    text-transform: uppercase; font-weight: 500; cursor: pointer;
+    border: none; transition: all 0.2s;
+  }
+  .unsub-btn-confirm { background: var(--charcoal); color: #fff; }
+  .unsub-btn-confirm:hover { background: var(--clay-dark); }
+  .unsub-btn-keep { background: none; border: 1.5px solid var(--border) !important; color: var(--charcoal); }
+  .unsub-btn-keep:hover { border-color: var(--charcoal) !important; }
+
+  /* ===========================
+     CART / CHECKOUT PAGE
+  =========================== */
+  .cart-page-inner {
+    max-width: 1100px; margin: 0 auto;
+    padding: 3rem 2.5rem;
+    display: grid; grid-template-columns: 1fr 360px;
+    gap: 3rem; align-items: start;
+  }
+  .cart-title {
+    font-family: var(--font-display); font-size: 1.8rem;
+    font-weight: 300; margin-bottom: 1.5rem;
+  }
+  .cart-empty {
+    text-align: center; padding: 4rem 2rem;
+    color: var(--mid);
+  }
+  .cart-empty p { margin-bottom: 1.5rem; font-size: 1rem; }
+  .cart-item {
+    display: flex; gap: 1.5rem;
+    padding: 1.5rem 0; border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .cart-item-img {
+    width: 100px; height: 125px; flex-shrink: 0;
+    background: linear-gradient(145deg, #E8DDD0, #C4AE95);
+    border-radius: 3px; display: flex; align-items: center; justify-content: center;
+  }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-family: var(--font-display); font-size: 1.15rem; font-weight: 400; margin-bottom: 0.3rem; }
+  .cart-item-attrs { font-size: 0.8rem; color: var(--mid); margin-bottom: 1rem; }
+  .cart-item-qty { display: flex; align-items: center; gap: 0.75rem; }
+  .cart-item-remove {
+    background: none; border: none;
+    color: var(--light); font-size: 0.78rem;
+    cursor: pointer; text-decoration: underline;
+    transition: color 0.2s; margin-left: 1rem;
+  }
+  .cart-item-remove:hover { color: #C0392B; }
+  .cart-item-price {
+    font-family: var(--font-display); font-size: 1.2rem;
+    font-weight: 400; text-align: right; white-space: nowrap;
+  }
+  .order-summary {
+    background: var(--warm-white); padding: 1.8rem;
+    border-radius: 4px; border: 1px solid var(--border);
+    position: sticky; top: 80px;
+  }
+  .summary-title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 300; margin-bottom: 1.5rem; }
+  .summary-row {
+    display: flex; justify-content: space-between;
+    font-size: 0.88rem; padding: 0.5rem 0;
+    color: var(--mid);
+  }
+  .summary-row.total {
+    border-top: 1.5px solid var(--border); margin-top: 0.8rem; padding-top: 1rem;
+    font-size: 1.05rem; color: var(--charcoal); font-weight: 500;
+  }
+  .promo-row { margin: 1rem 0; }
+  .promo-input-group {
+    display: flex; gap: 0; border: 1.5px solid var(--border);
+    border-radius: 3px; overflow: hidden;
+  }
+  .promo-input-group input {
+    flex: 1; padding: 0.6rem 0.8rem;
+    border: none; font-size: 0.85rem;
+    outline: none; background: #fff;
+  }
+  .promo-input-group button {
+    background: var(--charcoal); color: #fff;
+    border: none; padding: 0.6rem 1rem;
+    font-size: 0.78rem; letter-spacing: 0.06em;
+    text-transform: uppercase; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .promo-input-group button:hover { background: var(--clay-dark); }
+  .checkout-btn {
+    width: 100%; background: var(--clay); color: #fff;
+    border: none; padding: 1rem; font-size: 0.88rem;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    border-radius: 3px; margin-top: 1.5rem; font-weight: 500;
+    transition: background 0.2s; cursor: pointer;
+  }
+  .checkout-btn:hover { background: var(--clay-dark); }
+
+  /* ===========================
+     CHECKOUT FORM PAGE
+  =========================== */
+  .checkout-inner {
+    max-width: 1100px; margin: 0 auto;
+    padding: 3rem 2.5rem;
+    display: grid; grid-template-columns: 1fr 360px;
+    gap: 3rem; align-items: start;
+  }
+  .checkout-section { margin-bottom: 2rem; }
+  .checkout-section-title {
+    font-family: var(--font-display); font-size: 1.3rem;
+    font-weight: 300; margin-bottom: 1.2rem;
+    padding-bottom: 0.6rem; border-bottom: 1px solid var(--border);
+  }
+  .place-order-btn {
+    width: 100%; background: var(--charcoal); color: #fff;
+    border: none; padding: 1rem; font-size: 0.88rem;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    border-radius: 3px; font-weight: 500;
+    transition: background 0.2s; cursor: pointer; margin-top: 1rem;
+  }
+  .place-order-btn:hover { background: var(--clay-dark); }
+
+  /* ===========================
+     ORDER CONFIRMATION
+  =========================== */
+  .confirm-inner {
+    max-width: 560px; margin: 0 auto;
+    padding: 5rem 2rem; text-align: center;
+  }
+  .confirm-check { font-size: 4rem; margin-bottom: 1.5rem; }
+  .confirm-title {
+    font-family: var(--font-display); font-size: 2.4rem;
+    font-weight: 300; margin-bottom: 0.8rem;
+  }
+  .confirm-desc { font-size: 0.95rem; color: var(--mid); line-height: 1.8; margin-bottom: 2rem; }
+  .confirm-order-box {
+    background: var(--warm-white); border: 1px solid var(--border);
+    border-radius: 4px; padding: 1.5rem; margin-bottom: 2rem;
+    text-align: left;
+  }
+  .confirm-order-box h4 { font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mid); margin-bottom: 1rem; }
+  .confirm-order-row { display: flex; justify-content: space-between; font-size: 0.88rem; padding: 0.4rem 0; border-bottom: 1px solid var(--border); }
+  .confirm-order-row:last-child { border: none; }
+
+  /* ===========================
+     ACCOUNT PAGE
+  =========================== */
+  .account-page-inner {
+    max-width: 900px; margin: 0 auto; padding: 3rem 2.5rem;
+    display: grid; grid-template-columns: 220px 1fr; gap: 3rem;
+  }
+  .account-nav { position: sticky; top: 80px; }
+  .account-nav-title {
+    font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--light); margin-bottom: 0.8rem;
+  }
+  .account-nav-links { list-style: none; }
+  .account-nav-links li { margin-bottom: 0.3rem; }
+  .account-nav-links a {
+    display: block; padding: 0.5rem 0.8rem;
+    font-size: 0.85rem; color: var(--mid);
+    border-radius: 3px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .account-nav-links a:hover, .account-nav-links a.active {
+    background: var(--cream); color: var(--charcoal); font-weight: 500;
+  }
+  .account-content {}
+  .account-section { display: none; }
+  .account-section.active { display: block; }
+  .account-section-title {
+    font-family: var(--font-display); font-size: 1.6rem;
+    font-weight: 300; margin-bottom: 1.5rem;
+  }
+  .account-info-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;
+    margin-bottom: 1.5rem;
+  }
+  .info-block label {
+    font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--light); display: block; margin-bottom: 0.3rem;
+  }
+  .info-block p { font-size: 0.9rem; color: var(--charcoal); }
+  .order-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1rem; border: 1px solid var(--border); border-radius: 4px;
+    margin-bottom: 0.75rem; cursor: pointer; transition: border-color 0.2s;
+  }
+  .order-row:hover { border-color: var(--clay); }
+  .order-row-id { font-weight: 500; font-size: 0.88rem; }
+  .order-row-date { font-size: 0.78rem; color: var(--mid); }
+  .order-status {
+    font-size: 0.72rem; padding: 0.3rem 0.7rem;
+    border-radius: 20px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .status-shipped { background: #EBF5EC; color: var(--sage); }
+  .status-delivered { background: #F0F7EE; color: #27AE60; }
+  .logout-btn {
+    background: none; border: 1.5px solid var(--border);
+    padding: 0.65rem 1.5rem; border-radius: 3px;
+    font-size: 0.82rem; color: var(--mid);
+    cursor: pointer; transition: all 0.2s;
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .logout-btn:hover { border-color: var(--charcoal); color: var(--charcoal); }
+
+  /* Vase SVG */
+  .vase-svg {
+    width: 55%; opacity: 0.9;
+  }
+
+  /* Responsive helpers */
+  @media (max-width: 900px) {
+    .hero-inner, .featured-grid, .product-page-inner,
+    .cart-page-inner, .checkout-inner, .account-page-inner { grid-template-columns: 1fr; }
+    .cat-grid { grid-template-columns: repeat(2, 1fr); }
+    .testimonial-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .hero-visual { display: none; }
+    .product-gallery { position: static; }
+  }
+  @media (max-width: 600px) {
+    .nav-links { display: none; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .stats-inner { flex-direction: column; gap: 1.5rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .unsub-btn-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== TOAST ===== -->
+<div id="toast"></div>
+
+<!-- ===========================
+     PAGE: HOME
+=========================== -->
+<div id="page-home" class="page active">
+  <div class="site-banner">
+    ✦ Free shipping on orders over $75 — <a onclick="showPage('page-product')">Shop the Blue Flower Vase</a> ✦
+  </div>
+  <header class="site-header">
+    <nav class="nav-inner">
+      <div class="nav-logo" onclick="showPage('page-home')">Petal<span>ia</span></div>
+      <ul class="nav-links">
+        <li><a onclick="showPage('page-home')">Home</a></li>
+        <li><a onclick="showPage('page-product')">Shop</a></li>
+        <li><a>Collections</a></li>
+        <li><a>About</a></li>
+        <li><a>Journal</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="nav-icon-btn" onclick="showPage('page-signin')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Account
+        </button>
+        <button class="nav-icon-btn" onclick="showPage('page-cart')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="cart-count" id="cart-count">0</span>
+        </button>
+        <button class="nav-cta" onclick="showPage('page-register')">Sign Up</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <p class="hero-label">New Collection — Spring 2025</p>
+        <h1 class="hero-headline">Beauty that<br><em>lives & breathes</em><br>in your home</h1>
+        <p class="hero-sub">Artisan-crafted ceramics and glassware designed to bring warmth, texture, and quiet elegance into everyday living.</p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="showPage('page-product')">Shop Blue Flower Vase</button>
+          <button class="btn-secondary" onclick="showPage('page-register')">Create Account</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-img-wrap">
+          <svg class="hero-vase-svg" viewBox="0 0 200 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="260" rx="48" ry="10" fill="#B8A48A" opacity="0.4"/>
+            <path d="M68 260 Q55 200 50 160 Q42 110 60 80 Q72 55 100 50 Q128 55 140 80 Q158 110 150 160 Q145 200 132 260 Z" fill="#7BA7C4" opacity="0.85"/>
+            <path d="M68 260 Q55 200 50 160 Q42 110 60 80 Q72 55 100 50 Q128 55 140 80 Q158 110 150 160 Q145 200 132 260 Z" fill="url(#vaseGrad)"/>
+            <path d="M75 50 Q100 30 125 50" stroke="#5A8FAF" stroke-width="2" fill="none"/>
+            <circle cx="100" cy="48" r="14" fill="#6B9EC0" opacity="0.6"/>
+            <!-- flowers -->
+            <g transform="translate(80,120)">
+              <circle cx="0" cy="0" r="5" fill="#FFE4F0" opacity="0.9"/>
+              <circle cx="0" cy="-10" r="5" fill="#FFD6E8" opacity="0.8"/>
+              <circle cx="8.7" cy="-5" r="5" fill="#FFD6E8" opacity="0.8"/>
+              <circle cx="8.7" cy="5" r="5" fill="#FFD6E8" opacity="0.8"/>
+              <circle cx="0" cy="10" r="5" fill="#FFD6E8" opacity="0.8"/>
+              <circle cx="-8.7" cy="5" r="5" fill="#FFD6E8" opacity="0.8"/>
+              <circle cx="-8.7" cy="-5" r="5" fill="#FFD6E8" opacity="0.8"/>
+              <circle cx="0" cy="0" r="3" fill="#FFB347"/>
+            </g>
+            <g transform="translate(120,140)">
+              <circle cx="0" cy="0" r="4" fill="#C8E6FF" opacity="0.9"/>
+              <circle cx="0" cy="-8" r="4" fill="#B8D8F5" opacity="0.8"/>
+              <circle cx="6.9" cy="-4" r="4" fill="#B8D8F5" opacity="0.8"/>
+              <circle cx="6.9" cy="4" r="4" fill="#B8D8F5" opacity="0.8"/>
+              <circle cx="0" cy="8" r="4" fill="#B8D8F5" opacity="0.8"/>
+              <circle cx="-6.9" cy="4" r="4" fill="#B8D8F5" opacity="0.8"/>
+              <circle cx="-6.9" cy="-4" r="4" fill="#B8D8F5" opacity="0.8"/>
+              <circle cx="0" cy="0" r="2.5" fill="#FFC947"/>
+            </g>
+            <path d="M92 180 Q96 160 100 150" stroke="#8DB87A" stroke-width="2" fill="none"/>
+            <path d="M100 150 Q105 135 110 120" stroke="#8DB87A" stroke-width="1.5" fill="none"/>
+            <ellipse cx="106" cy="165" rx="8" ry="5" fill="#8DB87A" opacity="0.7" transform="rotate(-20 106 165)"/>
+            <defs>
+              <linearGradient id="vaseGrad" x1="50" y1="50" x2="150" y2="260" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#9BC0D8" stop-opacity="0.5"/>
+                <stop offset="100%" stop-color="#5A8FAF" stop-opacity="0.3"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="hero-badge">
+          <strong>4.9★</strong>
+          Over 2,400 reviews
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stats-inner">
+      <div class="stat-item"><span class="stat-num">12K+</span><span class="stat-label">Happy Customers</span></div>
+      <div class="stat-item"><span class="stat-num">100%</span><span class="stat-label">Handcrafted</span></div>
+      <div class="stat-item"><span class="stat-num">48hr</span><span class="stat-label">Fast Dispatch</span></div>
+      <div class="stat-item"><span class="stat-num">4.9★</span><span class="stat-label">Average Rating</span></div>
+    </div>
+  </div>
+
+  <!-- FEATURED PRODUCT -->
+  <section class="section featured-section">
+    <div class="section-inner">
+      <div class="featured-grid">
+        <div class="featured-images">
+          <div class="feat-img">
+            <svg viewBox="0 0 400 220" width="80%" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="400" height="220" fill="#D4C4B0" rx="4"/>
+              <text x="200" y="120" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#8C7A65" font-style="italic">Blue Flower Vase — Lifestyle</text>
+            </svg>
+          </div>
+          <div class="feat-img">
+            <svg viewBox="0 0 200 280" width="60%" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M68 260 Q55 200 50 160 Q42 110 60 80 Q72 55 100 50 Q128 55 140 80 Q158 110 150 160 Q145 200 132 260 Z" fill="#7BA7C4" opacity="0.85"/>
+              <path d="M75 50 Q100 30 125 50" stroke="#5A8FAF" stroke-width="2" fill="none"/>
+              <circle cx="100" cy="48" r="14" fill="#6B9EC0" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="feat-img">
+            <svg viewBox="0 0 200 280" width="60%" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M68 260 Q55 200 50 160 Q42 110 60 80 Q72 55 100 50 Q128 55 140 80 Q158 110 150 160 Q145 200 132 260 Z" fill="#9BC4A0" opacity="0.85"/>
+            </svg>
+          </div>
+        </div>
+        <div class="featured-content">
+          <p class="section-label">Featured Product</p>
+          <h2 class="section-title">Blue <em>Flower</em> Vase</h2>
+          <p style="color:var(--mid); font-size:0.9rem; line-height:1.7; margin-bottom:0.5rem;">
+            Hand-blown borosilicate glass with an etched floral motif. Each piece is unique — no two vases are exactly alike. Designed for single stems or abundant bouquets.
+          </p>
+          <div class="price-row">
+            <span class="price-main">$89.00</span>
+            <span class="price-original">$120.00</span>
+            <span class="price-badge">Save 26%</span>
+          </div>
+          <div class="product-attrs">
+            <div class="product-attr"><strong>Height</strong>28 cm</div>
+            <div class="product-attr"><strong>Material</strong>Borosilicate Glass</div>
+            <div class="product-attr"><strong>Origin</strong>Czech Republic</div>
+          </div>
+          <div class="featured-actions">
+            <button class="btn-primary" onclick="addToCartAndGo()">Add to Cart — $89.00</button>
+            <button class="btn-secondary" onclick="showPage('page-product')">View Full Details</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="section" style="background:var(--cream);">
+    <div class="section-inner">
+      <p class="section-label">Browse</p>
+      <h2 class="section-title">Shop by <em>Category</em></h2>
+      <p class="section-desc">From morning rituals to evening gatherings, find pieces that make every moment beautiful.</p>
+      <div class="cat-grid">
+        <div class="cat-card" onclick="showPage('page-product')">
+          <div class="cat-thumb" style="background:linear-gradient(145deg,#C8D8E8,#8AAFC8);">
+            <svg viewBox="0 0 80 110" width="50%" fill="none"><path d="M25 100 Q20 70 18 55 Q14 35 25 20 Q35 10 40 10 Q45 10 55 20 Q66 35 62 55 Q60 70 55 100 Z" fill="#7BA7C4" opacity="0.8"/></svg>
+          </div>
+          <div class="cat-name">Vases</div>
+          <div class="cat-count">24 pieces</div>
+        </div>
+        <div class="cat-card">
+          <div class="cat-thumb" style="background:linear-gradient(145deg,#E8D8C8,#C4A882);">
+            <svg viewBox="0 0 80 80" width="50%" fill="none"><circle cx="40" cy="40" r="28" fill="#C4956A" opacity="0.7"/><circle cx="40" cy="40" r="18" fill="#DDB98A" opacity="0.5"/></svg>
+          </div>
+          <div class="cat-name">Ceramics</div>
+          <div class="cat-count">38 pieces</div>
+        </div>
+        <div class="cat-card">
+          <div class="cat-thumb" style="background:linear-gradient(145deg,#D8E8D0,#9AB88A);">
+            <svg viewBox="0 0 80 80" width="50%" fill="none"><rect x="20" y="15" width="40" height="55" rx="4" fill="#7A8C6E" opacity="0.7"/><rect x="28" y="25" width="8" height="12" rx="2" fill="#9AB88A" opacity="0.8"/><rect x="44" y="25" width="8" height="12" rx="2" fill="#9AB88A" opacity="0.8"/></svg>
+          </div>
+          <div class="cat-name">Linens</div>
+          <div class="cat-count">16 pieces</div>
+        </div>
+        <div class="cat-card">
+          <div class="cat-thumb" style="background:linear-gradient(145deg,#F0E8D8,#D4C4A0);">
+            <svg viewBox="0 0 80 80" width="50%" fill="none"><rect x="10" y="45" width="60" height="25" rx="3" fill="#C4956A" opacity="0.7"/><rect x="20" y="20" width="40" height="30" rx="3" fill="#DDB98A" opacity="0.6"/><rect x="35" y="10" width="10" height="15" rx="2" fill="#C4956A" opacity="0.5"/></svg>
+          </div>
+          <div class="cat-name">Candles</div>
+          <div class="cat-count">20 pieces</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section" style="background:var(--warm-white);">
+    <div class="section-inner">
+      <p class="section-label">Reviews</p>
+      <h2 class="section-title">What people <em>say</em></h2>
+      <p class="section-desc">Real reviews from our community of home lovers.</p>
+      <div class="testimonial-grid">
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"The Blue Flower Vase is even more stunning in person. The glass catches light beautifully — I get compliments every time someone visits."</p>
+          <div class="testimonial-author">— Sarah M., New York</div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"Arrived beautifully packaged, exactly as described. It's become the centrepiece of my dining table. Will absolutely be ordering again."</p>
+          <div class="testimonial-author">— James T., London</div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★☆</div>
+          <p class="testimonial-text">"Lovely quality, very unique. Shipping was fast and the packaging was thoughtful. A perfect gift."</p>
+          <div class="testimonial-author">— Rina K., Toronto</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EMAIL SIGNUP -->
+  <section class="section email-section">
+    <div class="section-inner">
+      <div class="email-inner">
+        <p class="section-label">Stay in the Loop</p>
+        <h2 class="section-title" style="color:#fff;">New arrivals, <em>before anyone else</em></h2>
+        <p class="section-desc">Join 8,000+ home lovers who get early access to new collections, styling tips, and exclusive member offers.</p>
+        <form class="email-form" onsubmit="handleEmailSignup(event)">
+          <input type="email" id="email-signup-input" placeholder="your@email.com" required>
+          <button type="submit">Subscribe</button>
+        </form>
+        <p class="email-note">No spam, ever. <a onclick="showPage('page-unsubscribe')">Unsubscribe</a> anytime.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-logo">Petal<span>ia</span></div>
+          <p class="footer-about">Artisan home goods crafted with intention. We partner with independent makers across Europe to bring you pieces that tell a story.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Shop</h4>
+          <ul class="footer-links">
+            <li><a onclick="showPage('page-product')">Blue Flower Vase</a></li>
+            <li><a>New Arrivals</a></li>
+            <li><a>Ceramics</a></li>
+            <li><a>Glassware</a></li>
+            <li><a>Gifts</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Account</h4>
+          <ul class="footer-links">
+            <li><a onclick="showPage('page-register')">Create Account</a></li>
+            <li><a onclick="showPage('page-signin')">Sign In</a></li>
+            <li><a onclick="showPage('page-cart')">My Cart</a></li>
+            <li><a onclick="showPage('page-account')">Orders</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Help</h4>
+          <ul class="footer-links">
+            <li><a>Shipping Policy</a></li>
+            <li><a>Returns</a></li>
+            <li><a>Contact Us</a></li>
+            <li><a onclick="showPage('page-unsubscribe')">Unsubscribe</a></li>
+            <li><a>Privacy Policy</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 Petalia. All rights reserved.</span>
+        <span>Designed with care for the details.</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ===========================
+     PAGE: PRODUCT
+=========================== -->
+<div id="page-product" class="page">
+  <div class="site-banner">
+    ✦ Free shipping on orders over $75 — Use code <strong>SPRING10</strong> for 10% off ✦
+  </div>
+  <header class="site-header">
+    <nav class="nav-inner">
+      <div class="nav-logo" onclick="showPage('page-home')">Petal<span>ia</span></div>
+      <ul class="nav-links">
+        <li><a onclick="showPage('page-home')">Home</a></li>
+        <li><a onclick="showPage('page-product')">Shop</a></li>
+        <li><a>Collections</a></li>
+        <li><a>About</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="nav-icon-btn" onclick="showPage('page-signin')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Account
+        </button>
+        <button class="nav-icon-btn" onclick="showPage('page-cart')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="cart-count" id="cart-count-2">0</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="product-page-inner">
+    <div class="product-gallery">
+      <div class="product-main-img" id="main-product-img">
+        <svg class="vase-svg" viewBox="0 0 200 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="100" cy="262" rx="48" ry="10" fill="#B8A48A" opacity="0.3"/>
+          <path d="M68 260 Q55 200 50 160 Q42 110 60 80 Q72 55 100 50 Q128 55 140 80 Q158 110 150 160 Q145 200 132 260 Z" fill="url(#vaseGrad2)" opacity="0.92"/>
+          <path d="M75 50 Q100 30 125 50" stroke="#5A8FAF" stroke-width="2.5" fill="none"/>
+          <circle cx="100" cy="47" r="16" fill="#6B9EC0" opacity="0.55"/>
+          <g transform="translate(78,118)"><circle cx="0" cy="0" r="6" fill="#FFE4F0"/><circle cx="0" cy="-11" r="6" fill="#FFD6E8"/><circle cx="9.5" cy="-5.5" r="6" fill="#FFD6E8"/><circle cx="9.5" cy="5.5" r="6" fill="#FFD6E8"/><circle cx="0" cy="11" r="6" fill="#FFD6E8"/><circle cx="-9.5" cy="5.5" r="6" fill="#FFD6E8"/><circle cx="-9.5" cy="-5.5" r="6" fill="#FFD6E8"/><circle cx="0" cy="0" r="3.5" fill="#FFB347"/></g>
+          <g transform="translate(122,148)"><circle cx="0" cy="0" r="5" fill="#C8E6FF"/><circle cx="0" cy="-9" r="5" fill="#B8D8F5"/><circle cx="7.8" cy="-4.5" r="5" fill="#B8D8F5"/><circle cx="7.8" cy="4.5" r="5" fill="#B8D8F5"/><circle cx="0" cy="9" r="5" fill="#B8D8F5"/><circle cx="-7.8" cy="4.5" r="5" fill="#B8D8F5"/><circle cx="-7.8" cy="-4.5" r="5" fill="#B8D8F5"/><circle cx="0" cy="0" r="3" fill="#FFC947"/></g>
+          <path d="M90 185 Q95 165 100 155" stroke="#8DB87A" stroke-width="2.5" fill="none"/>
+          <path d="M100 155 Q106 138 112 124" stroke="#8DB87A" stroke-width="2" fill="none"/>
+          <ellipse cx="108" cy="168" rx="9" ry="6" fill="#8DB87A" opacity="0.65" transform="rotate(-20 108 168)"/>
+          <defs><linearGradient id="vaseGrad2" x1="50" y1="50" x2="155" y2="265" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#9DC4DC"/><stop offset="50%" stop-color="#7BA7C4"/><stop offset="100%" stop-color="#5A8FAF"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div class="product-thumbs">
+        <div class="product-thumb active" style="background:linear-gradient(145deg,#C8D8E8,#8AAFC8);" onclick="setThumb(this)">
+          <svg viewBox="0 0 60 80" width="40%" fill="none"><path d="M18 72 Q14 52 12 42 Q8 26 16 14 Q24 6 30 6 Q36 6 44 14 Q52 26 48 42 Q46 52 42 72 Z" fill="#7BA7C4" opacity="0.85"/></svg>
+        </div>
+        <div class="product-thumb" style="background:linear-gradient(145deg,#E8D8D8,#C8A0A0);" onclick="setThumb(this)">
+          <svg viewBox="0 0 60 80" width="40%" fill="none"><path d="M18 72 Q14 52 12 42 Q8 26 16 14 Q24 6 30 6 Q36 6 44 14 Q52 26 48 42 Q46 52 42 72 Z" fill="#C47A7A" opacity="0.85"/></svg>
+        </div>
+        <div class="product-thumb" style="background:linear-gradient(145deg,#D8E8D0,#9AB88A);" onclick="setThumb(this)">
+          <svg viewBox="0 0 60 80" width="40%" fill="none"><path d="M18 72 Q14 52 12 42 Q8 26 16 14 Q24 6 30 6 Q36 6 44 14 Q52 26 48 42 Q46 52 42 72 Z" fill="#7A9C6E" opacity="0.85"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-info">
+      <div class="product-breadcrumb">
+        <span onclick="showPage('page-home')">Home</span> &nbsp;/&nbsp;
+        <span>Glassware</span> &nbsp;/&nbsp;
+        <span style="color:var(--charcoal)">Blue Flower Vase</span>
+      </div>
+      <h1 class="product-name">Blue Flower Vase</h1>
+      <div class="product-sku">SKU: PET-BFV-001 &nbsp;·&nbsp; In Stock</div>
+      <div class="product-rating">
+        <span class="product-rating-stars">★★★★★</span>
+        <span style="font-size:0.82rem; color:var(--charcoal); font-weight:500;">4.9</span>
+        <a class="product-rating-count">(2,418 reviews)</a>
+      </div>
+      <div class="product-price-row">
+        <span class="product-price">$89.00</span>
+        <span class="product-compare">$120.00</span>
+        <span class="product-save">Save $31</span>
+      </div>
+
+      <!-- Color -->
+      <div class="option-group">
+        <span class="option-label">Colour: <strong id="selected-colour">Cerulean Blue</strong></span>
+        <div class="color-options">
+          <div class="color-swatch active" style="background:#7BA7C4;" title="Cerulean Blue" onclick="selectColour(this,'Cerulean Blue')"></div>
+          <div class="color-swatch" style="background:#C47A7A;" title="Dusty Rose" onclick="selectColour(this,'Dusty Rose')"></div>
+          <div class="color-swatch" style="background:#7A9C6E;" title="Sage Green" onclick="selectColour(this,'Sage Green')"></div>
+          <div class="color-swatch" style="background:#E8DDD0;" title="Cream" onclick="selectColour(this,'Cream')"></div>
+        </div>
+      </div>
+
+      <!-- Size -->
+      <div class="option-group">
+        <span class="option-label">Size: <strong id="selected-size">Medium (28cm)</strong></span>
+        <div class="size-options">
+          <button class="size-btn" onclick="selectSize(this,'Small (18cm)')">Small (18cm)</button>
+          <button class="size-btn active" onclick="selectSize(this,'Medium (28cm)')">Medium (28cm)</button>
+          <button class="size-btn" onclick="selectSize(this,'Large (38cm)')">Large (38cm)</button>
+        </div>
+      </div>
+
+      <!-- Quantity -->
+      <div class="qty-row">
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <span class="qty-display" id="product-qty">1</span>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--sage);">✓ 12 left in stock</span>
+      </div>
+
+      <button class="add-to-cart-btn" onclick="addToCart()">Add to Cart</button>
+      <button class="buy-now-btn" onclick="buyNow()">Buy Now — Checkout</button>
+
+      <div class="product-trust">
+        <div class="trust-item"><span class="trust-icon">🚚</span> Free shipping over $75</div>
+        <div class="trust-item"><span class="trust-icon">↩️</span> 30-day returns</div>
+        <div class="trust-item"><span class="trust-icon">🔒</span> Secure checkout</div>
+        <div class="trust-item"><span class="trust-icon">🌿</span> Carbon neutral</div>
+      </div>
+
+      <div class="product-desc">
+        <p>This hand-blown borosilicate glass vase features a delicately etched floral motif that catches light at every angle. Each piece is formed individually by skilled glassblowers in the Czech Republic — no two vases are completely identical, making yours truly one of a kind.</p>
+        <ul class="product-details-list">
+          <li><strong>Material</strong> <span>Borosilicate Glass</span></li>
+          <li><strong>Height</strong> <span>28 cm (Medium)</span></li>
+          <li><strong>Diameter</strong> <span>12 cm (widest point)</span></li>
+          <li><strong>Origin</strong> <span>Czech Republic</span></li>
+          <li><strong>Care</strong> <span>Hand wash only</span></li>
+          <li><strong>Weight</strong> <span>380g</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===========================
+     PAGE: REGISTER
+=========================== -->
+<div id="page-register" class="page">
+  <div class="site-banner">✦ Create an account to track orders & save favourites ✦</div>
+  <header class="site-header">
+    <nav class="nav-inner">
+      <div class="nav-logo" onclick="showPage('page-home')">Petal<span>ia</span></div>
+      <ul class="nav-links">
+        <li><a onclick="showPage('page-home')">Home</a></li>
+        <li><a onclick="showPage('page-product')">Shop</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="nav-icon-btn" onclick="showPage('page-signin')">Already have an account? Sign In</button>
+      </div>
+    </nav>
+  </header>
+  <div class="auth-container">
+    <div class="auth-card">
+      <h1 class="auth-title">Create Account</h1>
+      <p class="auth-subtitle">Join Petalia to track orders, save favourites, and get member offers.</p>
+      <div class="error-msg" id="register-error"></div>
+      <div class="success-msg" id="register-success"></div>
+      <form onsubmit="handleRegister(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="reg-first">First Name</label>
+            <input class="form-input" type="text" id="reg-first" placeholder="Jane" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-last">Last Name</label>
+            <input class="form-input" type="text" id="reg-last" placeholder="Smith" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Email Address</label>
+          <input class="form-input" type="email" id="reg-email" placeholder="jane@example.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Password</label>
+          <div class="password-wrap">
+            <input class="form-input" type="password" id="reg-password" placeholder="At least 8 characters" required minlength="8">
+            <button type="button" class="password-toggle" onclick="togglePassword('reg-password', this)">Show</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-confirm">Confirm Password</label>
+          <div class="password-wrap">
+            <input class="form-input" type="password" id="reg-confirm" placeholder="Repeat your password" required>
+            <button type="button" class="password-toggle" onclick="togglePassword('reg-confirm', this)">Show</button>
+          </div>
+        </div>
+        <label class="form-check">
+          <input type="checkbox" id="reg-newsletter" checked>
+          <span class="form-check-label">Subscribe to our newsletter for new arrivals and exclusive offers. <a onclick="showPage('page-unsubscribe')">Unsubscribe</a> anytime.</span>
+        </label>
+        <label class="form-check">
+          <input type="checkbox" id="reg-terms" required>
+          <span class="form-check-label">I agree to the <a>Terms of Service</a> and <a>Privacy Policy</a></span>
+        </label>
+        <button class="auth-btn" type="submit">Create My Account</button>
+      </form>
+      <div class="auth-switch">Already have an account? <a onclick="showPage('page-signin')">Sign In</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===========================
+     PAGE: SIGN IN
+=========================== -->
+<div id="page-signin" class="page">
+  <div class="site-banner">✦ Welcome back — sign in to access your account ✦</div>
+  <header class="site-header">
+    <nav class="nav-inner">
+      <div class="nav-logo" onclick="showPage('page-home')">Petal<span>ia</span></div>
+      <ul class="nav-links">
+        <li><a onclick="showPage('page-home')">Home</a></li>
+        <li><a onclick="showPage('page-product')">Shop</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="nav-icon-btn" onclick="showPage('page-register')">New here? Create Account</button>
+      </div>
+    </nav>
+  </header>
+  <div class="auth-container">
+    <div class="auth-card">
+      <h1 class="auth-title">Welcome Back</h1>
+      <p class="auth-subtitle">Sign in to your Petalia account.</p>
+      <div class="error-msg" id="signin-error"></div>
+      <div class="success-msg" id="signin-success"></div>
+      <form onsubmit="handleSignin(event)">
+        <div class="form-group">
+          <label class="form-label" for="signin-email">Email Address</label>
+          <input class="form-input" type="email" id="signin-email" placeholder="jane@example.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signin-password">Password</label>
+          <div class="password-wrap">
+            <input class="form-input" type="password" id="signin-password" placeholder="Your password" required>
+            <button type="button" class="password-toggle" onclick="togglePassword('signin-password', this)">Show</button>
+          </div>
+          <a class="forgot-link" onclick="handleForgotPassword()">Forgot password?</a>
+        </div>
+        <label class="form-check">
+          <input type="checkbox" id="signin-remember" checked>
+          <span class="form-check-label">Remember me on this device</span>
+        </label>
+        <button class="auth-btn" type="submit">Sign In</button>
+      </form>
+      <div class="auth-switch">Don't have an account? <a onclick="showPage('page-register')">Create one free</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===========================
+     PAGE: UNSUBSCRIBE
+=========================== -->
+<div id="page-unsubscribe" class="page">
+  <header class="site-header">
+    <nav class="nav-inner">
+      <div class="nav-logo" onclick="showPage('page-home')">Petal<span>ia</span></div>
+      <ul class="nav-links">
+        <li><a onclick="showPage('page-home')">Home</a></li>
+      </ul>
+      <div class="nav-actions"></div>
+    </nav>
+  </header>
+  <div class="section-inner">
+    <div class="unsub-container">
+      <div class="unsub-icon">✉️</div>
+      <h1 class="unsub-title">Email Preferences</h1>
+      <p class="unsub-desc">We're sorry to see you go. Before you leave, let us know what you'd prefer — we'll adjust how we reach out to you.</p>
+
+      <div id="unsub-form-wrap">
+        <div class="form-group">
+          <label class="form-label" for="unsub-email">Your Email Address</label>
+          <input class="form-input" type="email" id="unsub-email" placeholder="jane@example.com">
+        </div>
+
+        <div class="unsub-options" id="unsub-options">
+          <label class="unsub-option selected" onclick="selectUnsubOption(this, 'reduce')">
+            <input type="radio" name="unsub" value="reduce" checked>
+            <div class="unsub-option-text">
+              Reduce email frequency
+              <small>Send me no more than 2 emails per month</small>
+            </div>
+          </label>
+          <label class="unsub-option" onclick="selectUnsubOption(this, 'offers')">
+            <input type="radio" name="unsub" value="offers">
+            <div class="unsub-option-text">
+              Offers & promotions only
+              <small>Only send me discount codes and sales alerts</small>
+            </div>
+          </label>
+          <label class="unsub-option" onclick="selectUnsubOption(this, 'new')">
+            <input type="radio" name="unsub" value="new">
+            <div class="unsub-option-text">
+              New arrivals only
+              <small>Only notify me when new products launch</small>
+            </div>
+          </label>
+          <label class="unsub-option" onclick="selectUnsubOption(this, 'all')">
+            <input type="radio" name="unsub" value="all">
+            <div class="unsub-option-text">
+              Unsubscribe from all emails
+              <small>Remove me from all Petalia mailing lists</small>
+            </div>
+          </label>
+        </div>
+
+        <div class="unsub-btn-row">
+          <button class="unsub-btn unsub-btn-confirm" onclick="handleUnsubscribe()">Update Preferences</button>
+          <button class="unsub-btn unsub-btn-keep" onclick="showPage('page-home')">Keep Current Settings</button>
+        </div>
+      </div>
+
+      <div id="unsub-confirmed" style="display:none; text-align:center;">
+        <div style="font-size:3rem; margin-bottom:1rem;">✅</div>
+        <h2 style="font-family:var(--font-display); font-size:1.8rem; font-weight:300; margin-bottom:0.8rem;">Preferences Updated</h2>
+        <p style="color:var(--mid); line-height:1.7; margin-bottom:1.5rem;">Your email preferences have been saved. You can update these at any time from your account settings.</p>
+        <button class="btn-primary" onclick="showPage('page-home')">Return to Shop</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===========================
+     PAGE: CART
+=========================== -->
+<div id="page-cart" class="page">
+  <div class="site-banner">✦ Free shipping on orders over $75 ✦</div>
+  <header class="site-header">
+    <nav class="nav-inner">
+      <div class="nav-logo" onclick="showPage('page-home')">Petal<span>ia</span></div>
+      <ul class="nav-links">
+        <li><a onclick="showPage('page-home')">Home</a></li>
+        <li><a onclick="showPage('page-product')">Continue Shopping</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="nav-icon-btn" onclick="showPage('page-signin')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Account
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="cart-page-inner">
+    <div>
+      <h1 class="cart-title">Your Cart</h1>
+      <div id="cart-items-container"></div>
+    </div>
+
+    <div class="order-summary">
+      <div class="summary-title">Order Summary</div>
+      <div class="summary-row"><span>Subtotal</span><span id="summary-subtotal">$0.00</span></div>
+      <div class="summary-row"><span>Shipping</span><span id="summary-shipping">Free</span></div>
+      <div class="summary-row"><span>Tax (8%)</span><span id="summary-tax">$0.00</span></div>
+      <div class="promo-row">
+        <div class="promo-input-group">
+          <input type="text" placeholder="Promo code" id="promo-input">
+          <button onclick="applyPromo()">Apply</button>
+        </div>
+      </div>
+      <div class="summary-row total"><span>Total</span><span id="summary-total">$0.00</span></div>
+      <button class="checkout-btn" onclick="goToCheckout()">Proceed to Checkout →</button>
+      <div style="text-align:center; margin-top:1rem; font-size:0.75rem; color:var(--light);">
+        🔒 Secure & encrypted checkout
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===========================
+     PAGE: CHECKOUT
+=========================== -->
+<div id="page-checkout" class="page">
+  <div class="site-banner">✦ Secure Checkout — SSL Encrypted ✦</div>
+  <header class="site-header">
+    <nav class="nav-inner">
+      <div class="nav-logo" onclick="showPage('page-home')">Petal<span>ia</span></div>
+      <ul class="nav-links">
+        <li><a onclick="showPage('page-cart')">← Return to Cart</a></li>
+      </ul>
+      <div class="nav-actions"></div>
+    </nav>
+  </header>
+
+  <div class="checkout-inner">
+    <div>
+      <div class="checkout-section">
+        <h2 class="checkout-section-title">Contact Information</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input class="form-input" type="text" id="co-first" placeholder="Jane" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input class="form-input" type="text" id="co-last" placeholder="Smith" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" id="co-email" placeholder="jane@example.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone (optional)</label>
+          <input class="form-input" type="tel" id="co-phone" placeholder="+1 (555) 000-0000">
+        </div>
+      </div>
+
+      <div class="checkout-section">
+        <h2 class="checkout-section-title">Shipping Address</h2>
+        <div class="form-group">
+          <label class="form-label">Address Line 1</label>
+          <input class="form-input" type="text" id="co-addr1" placeholder="123 Maple Street" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Address Line 2 (optional)</label>
+          <input class="form-input" type="text" id="co-addr2" placeholder="Apartment, suite, etc.">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">City</label>
+            <input class="form-input" type="text" id="co-city" placeholder="New York" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">State / Province</label>
+            <input class="form-input" type="text" id="co-state" placeholder="NY" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">ZIP / Postal Code</label>
+            <input class="form-input" type="text" id="co-zip" placeholder="10001" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Country</label>
+            <select class="form-input" id="co-country">
+              <option>United States</option>
+              <option>Canada</option>
+              <option>United Kingdom</option>
+              <option>Australia</option>
+              <option>Germany</option>
+              <option>France</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkout-section">
+        <h2 class="checkout-section-title">Payment Details</h2>
+        <div class="form-group">
+          <label class="form-label">Card Number</label>
+          <input class="form-input" type="text" id="co-card" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Expiry Date</label>
+            <input class="form-input" type="text" id="co-expiry" placeholder="MM / YY" maxlength="7" oninput="formatExpiry(this)">
+          </div>
+          <div class="form-group">
+            <label class="form-label">CVC</label>
+            <input class="form-input" type="text" id="co-cvc" placeholder="123" maxlength="4">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Name on Card</label>
+          <input class="form-input" type="text" id="co-name" placeholder="Jane Smith">
+        </div>
+        <div style="display:flex; gap:1rem; align-items:center; margin-top:0.5rem; font-size:0.78rem; color:var(--light);">
+          <span>🔒 SSL Encrypted</span>
+          <span>💳 Visa · Mastercard · Amex</span>
+        </div>
+      </div>
+
+      <div class="error-msg" id="checkout-error"></div>
+      <button class="place-order-btn" onclick="placeOrder()">Place Order — <span id="place-order-total">$0.00</span></button>
+    </div>
+
+    <div class="order-summary" style="top:80px;">
+      <div class="summary-title">Order Summary</div>
+      <div id="checkout-items-list"></div>
+      <hr style="border:none; border-top:1px solid var(--border); margin:1rem 0;">
+      <div class="summary-row"><span>Subtotal</span><span id="co-subtotal">$0.00</span></div>
+      <div class="summary-row"><span>Shipping</span><span>Free</span></div>
+      <div class="summary-row"><span>Tax (8%)</span><span id="co-tax">$0.00</span></div>
+      <div class="summary-row total"><span>Total</span><span id="co-total">$0.00</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===========================
+     PAGE: ORDER CONFIRMED
+=========================== -->
+<div id="page-confirmed" class="page">
+  <header class="site-header">
+    <nav class="nav-inner">
+      <div class="nav-logo" onclick="showPage('page-home')">Petal<span>ia</span></div>
+      <ul class="nav-links"></ul>
+      <div class="nav-actions"></div>
+    </nav>
+  </header>
+  <div class="confirm-inner">
+    <div class="confirm-check">🌸</div>
+    <h1 class="confirm-title">Order Confirmed!</h1>
+    <p class="confirm-desc">Thank you for your order. We'll send a confirmation email shortly, and your items will be dispatched within 48 hours. You can track your order in your account.</p>
+    <div class="confirm-order-box" id="confirm-order-details">
+      <h4>Order Details</h4>
+      <div class="confirm-order-row"><span>Order Number</span><span id="confirm-order-num">#PET-00001</span></div>
+      <div class="confirm-order-row"><span>Items</span><span id="confirm-items">1</span></div>
+      <div class="confirm-order-row"><span>Total Paid</span><span id="confirm-total">$89.00</span></div>
+      <div class="confirm-order-row"><span>Estimated Delivery</span><span>5–8 business days</span></div>
+    </div>
+    <button class="btn-primary" onclick="showPage('page-home')" style="margin-right:1rem;">Continue Shopping</button>
+    <button class="btn-secondary" onclick="showPage('page-account')">View My Account</button>
+  </div>
+</div>
+
+<!-- ===========================
+     PAGE: ACCOUNT DASHBOARD
+=========================== -->
+<div id="page-account" class="page">
+  <div class="site-banner">✦ My Petalia Account ✦</div>
+  <header class="site-header">
+    <nav class="nav-inner">
+      <div class="nav-logo" onclick="showPage('page-home')">Petal<span>ia</span></div>
+      <ul class="nav-links">
+        <li><a onclick="showPage('page-home')">Home</a></li>
+        <li><a onclick="showPage('page-product')">Shop</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="nav-icon-btn" onclick="showPage('page-cart')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="cart-count" id="cart-count-3">0</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="account-page-inner">
+    <nav class="account-nav">
+      <div class="account-nav-title">My Account</div>
+      <ul class="account-nav-links">
+        <li><a class="active" onclick="switchAccountSection('acct-overview', this)">Overview</a></li>
+        <li><a onclick="switchAccountSection('acct-orders', this)">Orders</a></li>
+        <li><a onclick="switchAccountSection('acct-profile', this)">Profile</a></li>
+        <li><a onclick="switchAccountSection('acct-address', this)">Addresses</a></li>
+        <li><a onclick="switchAccountSection('acct-email', this)">Email Preferences</a></li>
+        <li><a onclick="handleLogout()">Sign Out</a></li>
+      </ul>
+    </nav>
+
+    <div class="account-content">
+      <!-- Overview -->
+      <div id="acct-overview" class="account-section active">
+        <h2 class="account-section-title">Account Overview</h2>
+        <div class="account-info-grid">
+          <div class="info-block"><label>Name</label><p id="acct-name-display">Jane Smith</p></div>
+          <div class="info-block"><label>Email</label><p id="acct-email-display">jane@example.com</p></div>
+          <div class="info-block"><label>Member Since</label><p>March 2025</p></div>
+          <div class="info-block"><label>Total Orders</label><p>3</p></div>
+        </div>
+        <button class="logout-btn" onclick="handleLogout()">Sign Out</button>
+      </div>
+
+      <!-- Orders -->
+      <div id="acct-orders" class="account-section">
+        <h2 class="account-section-title">Order History</h2>
+        <div class="order-row">
+          <div><div class="order-row-id">#PET-29183</div><div class="order-row-date">March 10, 2025 · $89.00</div></div>
+          <span class="order-status status-delivered">Delivered</span>
+        </div>
+        <div class="order-row">
+          <div><div class="order-row-id">#PET-28047</div><div class="order-row-date">February 14, 2025 · $145.00</div></div>
+          <span class="order-status status-shipped">Shipped</span>
+        </div>
+        <div class="order-row">
+          <div><div class="order-row-id">#PET-26610</div><div class="order-row-date">January 3, 2025 · $62.00</div></div>
+          <span class="order-status status-delivered">Delivered</span>
+        </div>
+      </div>
+
+      <!-- Profile -->
+      <div id="acct-profile" class="account-section">
+        <h2 class="account-section-title">Edit Profile</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input class="form-input" type="text" value="Jane">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input class="form-input" type="text" value="Smith">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" value="jane@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">New Password (leave blank to keep current)</label>
+          <input class="form-input" type="password" placeholder="New password">
+        </div>
+        <button class="btn-primary" onclick="showToast('Profile updated!')">Save Changes</button>
+      </div>
+
+      <!-- Address -->
+      <div id="acct-address" class="account-section">
+        <h2 class="account-section-title">Saved Addresses</h2>
+        <div style="border:1px solid var(--border); border-radius:4px; padding:1.2rem; margin-bottom:1rem;">
+          <div style="font-size:0.72rem; color:var(--clay); font-weight:500; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.5rem;">Default Shipping</div>
+          <p style="font-size:0.9rem; line-height:1.7; color:var(--charcoal);">Jane Smith<br>123 Maple Street<br>New York, NY 10001<br>United States</p>
+          <div style="margin-top:0.8rem; display:flex; gap:1rem;">
+            <a style="font-size:0.78rem; color:var(--clay); cursor:pointer;">Edit</a>
+            <a style="font-size:0.78rem; color:var(--light); cursor:pointer;">Delete</a>
+          </div>
+        </div>
+        <button class="btn-secondary" onclick="showToast('Address form would open here')">+ Add New Address</button>
+      </div>
+
+      <!-- Email Prefs -->
+      <div id="acct-email" class="account-section">
+        <h2 class="account-section-title">Email Preferences</h2>
+        <p style="font-size:0.9rem; color:var(--mid); margin-bottom:1.5rem;">Manage which emails you receive from Petalia.</p>
+        <label class="form-check"><input type="checkbox" checked><span class="form-check-label">New arrivals & collections</span></label>
+        <label class="form-check"><input type="checkbox" checked><span class="form-check-label">Exclusive offers & discount codes</span></label>
+        <label class="form-check"><input type="checkbox"><span class="form-check-label">Back-in-stock alerts for saved items</span></label>
+        <label class="form-check"><input type="checkbox" checked><span class="form-check-label">Order updates and shipping notifications</span></label>
+        <button class="btn-primary" onclick="showToast('Email preferences saved!')">Save Preferences</button>
+        <div style="margin-top:1.5rem; padding-top:1.5rem; border-top:1px solid var(--border);">
+          <button class="btn-secondary" onclick="showPage('page-unsubscribe')">Manage Full Unsubscribe →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===========================
+     JAVASCRIPT
+=========================== -->
+<script>
+  // ===== STATE =====
+  const state = {
+    cart: [],
+    user: null,
+    accounts: [],
+    promoApplied: false,
+    orderCount: 1000
+  };
+
+  // ===== PAGE ROUTING =====
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const el = document.getElementById(id);
+    if (el) { el.classList.add('active'); window.scrollTo(0, 0); }
+    if (id === 'page-cart') renderCart();
+    if (id === 'page-checkout') renderCheckout();
+    if (id === 'page-account') renderAccount();
+    if (id === 'page-unsubscribe') resetUnsubscribe();
+  }
+
+  // ===== TOAST =====
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ===== CART =====
+  function updateCartCount() {
+    const total = state.cart.reduce((s, i) => s + i.qty, 0);
+    document.querySelectorAll('.cart-count').forEach(el => el.textContent = total);
+  }
+
+  function addToCart() {
+    const qty = parseInt(document.getElementById('product-qty').textContent);
+    const colour = document.getElementById('selected-colour').textContent;
+    const size = document.getElementById('selected-size').textContent;
+    const existing = state.cart.find(i => i.colour === colour && i.size === size);
+    if (existing) { existing.qty += qty; }
+    else { state.cart.push({ name: 'Blue Flower Vase', price: 89, qty, colour, size }); }
+    updateCartCount();
+    showToast(`Added ${qty} × Blue Flower Vase to cart!`);
+  }
+
+  function addToCartAndGo() {
+    state.cart = [{ name: 'Blue Flower Vase', price: 89, qty: 1, colour: 'Cerulean Blue', size: 'Medium (28cm)' }];
+    updateCartCount();
+    showPage('page-cart');
+  }
+
+  function buyNow() {
+    addToCart();
+    showPage('page-cart');
+  }
+
+  function renderCart() {
+    const container = document.getElementById('cart-items-container');
+    if (!container) return;
+    if (state.cart.length === 0) {
+      container.innerHTML = `<div class="cart-empty"><p>Your cart is empty.</p><button class="btn-primary" onclick="showPage('page-product')">Shop Now</button></div>`;
+      updateCartSummary();
+      return;
+    }
+    container.innerHTML = state.cart.map((item, i) => `
+      <div class="cart-item">
+        <div class="cart-item-img">
+          <svg viewBox="0 0 80 110" width="55%" fill="none"><path d="M22 100 Q16 68 14 54 Q10 32 22 18 Q32 8 40 8 Q48 8 58 18 Q70 32 66 54 Q64 68 58 100 Z" fill="#7BA7C4" opacity="0.85"/></svg>
+        </div>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-attrs">${item.colour} · ${item.size}</div>
+          <div class="cart-item-qty">
+            <div class="qty-ctrl">
+              <button class="qty-btn" onclick="updateCartQty(${i}, -1)">−</button>
+              <span class="qty-display">${item.qty}</span>
+              <button class="qty-btn" onclick="updateCartQty(${i}, 1)">+</button>
+            </div>
+            <button class="cart-item-remove" onclick="removeCartItem(${i})">Remove</button>
+          </div>
+        </div>
+        <div class="cart-item-price">$${(item.price * item.qty).toFixed(2)}</div>
+      </div>`).join('');
+    updateCartSummary();
+  }
+
+  function updateCartQty(i, delta) {
+    state.cart[i].qty = Math.max(1, state.cart[i].qty + delta);
+    updateCartCount(); renderCart();
+  }
+  function removeCartItem(i) {
+    state.cart.splice(i, 1);
+    updateCartCount(); renderCart();
+  }
+
+  function getCartTotal() {
+    return state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+  }
+
+  function updateCartSummary() {
+    const sub = getCartTotal();
+    const tax = sub * 0.08;
+    const total = sub + tax;
+    const discount = state.promoApplied ? sub * 0.1 : 0;
+    const finalTotal = total - discount;
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    set('summary-subtotal', `$${sub.toFixed(2)}`);
+    set('summary-shipping', sub >= 75 || sub === 0 ? 'Free' : '$8.99');
+    set('summary-tax', `$${tax.toFixed(2)}`);
+    set('summary-total', `$${finalTotal.toFixed(2)}`);
+  }
+
+  function applyPromo() {
+    const code = document.getElementById('promo-input').value.trim().toUpperCase();
+    if (code === 'SPRING10') {
+      state.promoApplied = true;
+      updateCartSummary();
+      showToast('Promo code SPRING10 applied — 10% off!');
+    } else {
+      showToast('Invalid promo code. Try SPRING10!');
+    }
+  }
+
+  function goToCheckout() {
+    if (state.cart.length === 0) { showToast('Your cart is empty!'); return; }
+    showPage('page-checkout');
+  }
+
+  function renderCheckout() {
+    const list = document.getElementById('checkout-items-list');
+    if (!list) return;
+    list.innerHTML = state.cart.map(i => `
+      <div class="summary-row">
+        <span>${i.name} × ${i.qty}</span>
+        <span>$${(i.price * i.qty).toFixed(2)}</span>
+      </div>`).join('');
+    const sub = getCartTotal();
+    const tax = sub * 0.08;
+    const total = sub + tax;
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    set('co-subtotal', `$${sub.toFixed(2)}`);
+    set('co-tax', `$${tax.toFixed(2)}`);
+    set('co-total', `$${total.toFixed(2)}`);
+    set('place-order-total', `$${total.toFixed(2)}`);
+  }
+
+  function placeOrder() {
+    const required = ['co-first','co-last','co-email','co-addr1','co-city','co-state','co-zip'];
+    for (const id of required) {
+      const el = document.getElementById(id);
+      if (!el || !el.value.trim()) {
+        const err = document.getElementById('checkout-error');
+        if (err) { err.textContent = 'Please fill in all required fields.'; err.classList.add('show'); }
+        el && el.focus();
+        return;
+      }
+    }
+    const err = document.getElementById('checkout-error');
+    if (err) err.classList.remove('show');
+
+    const orderNum = '#PET-' + (++state.orderCount);
+    const total = getCartTotal() * 1.08;
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    set('confirm-order-num', orderNum);
+    set('confirm-items', state.cart.reduce((s,i) => s+i.qty, 0));
+    set('confirm-total', `$${total.toFixed(2)}`);
+    state.cart = [];
+    updateCartCount();
+    showPage('page-confirmed');
+  }
+
+  // ===== PRODUCT OPTIONS =====
+  let productQty = 1;
+  function changeQty(d) {
+    productQty = Math.max(1, productQty + d);
+    const el = document.getElementById('product-qty');
+    if (el) el.textContent = productQty;
+  }
+  function selectColour(el, name) {
+    document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    const label = document.getElementById('selected-colour');
+    if (label) label.textContent = name;
+  }
+  function selectSize(el, name) {
+    document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    const label = document.getElementById('selected-size');
+    if (label) label.textContent = name;
+  }
+  function setThumb(el) {
+    document.querySelectorAll('.product-thumb').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ===== AUTH =====
+  function handleRegister(e) {
+    e.preventDefault();
+    const first = document.getElementById('reg-first').value.trim();
+    const last = document.getElementById('reg-last').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const pass = document.getElementById('reg-password').value;
+    const confirm = document.getElementById('reg-confirm').value;
+    const errEl = document.getElementById('register-error');
+    const sucEl = document.getElementById('register-success');
+
+    errEl.classList.remove('show'); sucEl.classList.remove('show');
+
+    if (pass !== confirm) {
+      errEl.textContent = 'Passwords do not match. Please try again.';
+      errEl.classList.add('show'); return;
+    }
+    if (state.accounts.find(a => a.email === email)) {
+      errEl.textContent = 'An account with this email already exists. Sign in instead.';
+      errEl.classList.add('show'); return;
+    }
+
+    const newsletter = document.getElementById('reg-newsletter').checked;
+    state.accounts.push({ first, last, email, pass, newsletter });
+    state.user = { first, last, email, newsletter };
+
+    sucEl.textContent = `Welcome, ${first}! Your account has been created.`;
+    sucEl.classList.add('show');
+    setTimeout(() => showPage('page-account'), 1400);
+  }
+
+  function handleSignin(e) {
+    e.preventDefault();
+    const email = document.getElementById('signin-email').value.trim();
+    const pass = document.getElementById('signin-password').value;
+    const errEl = document.getElementById('signin-error');
+    const sucEl = document.getElementById('signin-success');
+
+    errEl.classList.remove('show'); sucEl.classList.remove('show');
+
+    // Allow any login if accounts exist, or demo login
+    const account = state.accounts.find(a => a.email === email && a.pass === pass);
+    if (!account && !(email && pass.length >= 1)) {
+      errEl.textContent = 'Invalid email or password. Please try again.';
+      errEl.classList.add('show'); return;
+    }
+
+    const user = account || { first: 'Guest', last: '', email };
+    state.user = user;
+    sucEl.textContent = `Welcome back, ${user.first}! Redirecting…`;
+    sucEl.classList.add('show');
+    setTimeout(() => showPage('page-account'), 1200);
+  }
+
+  function handleForgotPassword() {
+    const email = document.getElementById('signin-email').value.trim();
+    if (!email) { showToast('Enter your email address first.'); return; }
+    showToast(`Password reset link sent to ${email}`);
+  }
+
+  function handleLogout() {
+    state.user = null;
+    showToast('You have been signed out.');
+    showPage('page-home');
+  }
+
+  function togglePassword(id, btn) {
+    const input = document.getElementById(id);
+    if (!input) return;
+    if (input.type === 'password') { input.type = 'text'; btn.textContent = 'Hide'; }
+    else { input.type = 'password'; btn.textContent = 'Show'; }
+  }
+
+  // ===== UNSUBSCRIBE =====
+  function selectUnsubOption(el, val) {
+    document.querySelectorAll('.unsub-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    el.querySelector('input').checked = true;
+  }
+
+  function handleUnsubscribe() {
+    const email = document.getElementById('unsub-email').value.trim();
+    if (!email) { showToast('Please enter your email address.'); return; }
+    document.getElementById('unsub-form-wrap').style.display = 'none';
+    document.getElementById('unsub-confirmed').style.display = 'block';
+    showToast('Email preferences updated!');
+  }
+
+  function resetUnsubscribe() {
+    const wrap = document.getElementById('unsub-form-wrap');
+    const conf = document.getElementById('unsub-confirmed');
+    if (wrap) wrap.style.display = 'block';
+    if (conf) conf.style.display = 'none';
+    const emailInput = document.getElementById('unsub-email');
+    if (emailInput && state.user) emailInput.value = state.user.email;
+  }
+
+  // ===== EMAIL SIGNUP =====
+  function handleEmailSignup(e) {
+    e.preventDefault();
+    const email = document.getElementById('email-signup-input').value.trim();
+    showToast(`${email} subscribed! Thank you.`);
+    document.getElementById('email-signup-input').value = '';
+  }
+
+  // ===== ACCOUNT SECTIONS =====
+  function switchAccountSection(id, link) {
+    document.querySelectorAll('.account-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.account-nav-links a').forEach(a => a.classList.remove('active'));
+    const sec = document.getElementById(id);
+    if (sec) sec.classList.add('active');
+    if (link) link.classList.add('active');
+  }
+
+  function renderAccount() {
+    if (state.user) {
+      const nameEl = document.getElementById('acct-name-display');
+      const emailEl = document.getElementById('acct-email-display');
+      if (nameEl) nameEl.textContent = `${state.user.first} ${state.user.last}`.trim() || 'Guest';
+      if (emailEl) emailEl.textContent = state.user.email;
+    }
+    updateCartCount();
+  }
+
+  // ===== CARD FORMATTING =====
+  function formatCard(input) {
+    let val = input.value.replace(/\D/g, '').substring(0, 16);
+    input.value = val.replace(/(.{4})/g, '$1 ').trim();
+  }
+  function formatExpiry(input) {
+    let val = input.value.replace(/\D/g, '').substring(0, 4);
+    if (val.length >= 2) val = val.substring(0,2) + ' / ' + val.substring(2);
+    input.value = val;
+  }
+
+  // ===== INIT =====
+  updateCartCount();
+</script>
+</body>
+</html>
